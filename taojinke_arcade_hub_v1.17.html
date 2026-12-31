@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>淘金客・街機遊戲與音樂總入口 v1.17</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: rgba(13, 21, 40, 0.92);
+      --card: rgba(13, 21, 40, 0.92);
+      --border: rgba(56, 189, 248, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --gold: #facc15;
+      --rose: #f43f5e;
+      --emerald: #34d399;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 20% 0%, #111f3f 0%, #060a17 55%, #03050c 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 36px);
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 75, 0.86));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(22px, 4.5vw, 30px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { margin: 5px 0 0; font-size: 13px; color: #cbd5e1; }
+    .badge-ver {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .gh-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .gh-bar label { font-size: 12.5px; font-weight: 800; color: #fde047; white-space: nowrap; }
+    .gh-input {
+      flex: 1 1 180px;
+      min-width: 150px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #7c3aed); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #eab308); color: #090d16; }
+    .btn-ghost { background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #031a12; }
+    .btn-danger { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .section-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 6px;
+    }
+    .sec-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .sec-btn.active { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+    .sec-btn.active.music-mp3 { background: linear-gradient(135deg, #0284c7, #10b981); }
+    .sec-btn.active.music-wa { background: linear-gradient(135deg, #9333ea, #ec4899); }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #0ea5e9, #8b5cf6); color: #fff; border-color: transparent; }
+    .search-input {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      width: 190px;
+      outline: none;
+      user-select: text;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .card-banner {
+      padding: 16px 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 92px;
+    }
+    .card-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+    .card-head h2 { margin: 0; font-size: 17px; font-weight: 900; color: #fff; line-height: 1.25; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tag {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(2, 6, 23, 0.62); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .tag.gh { color: #fde047; border-color: rgba(250, 204, 21, 0.45); }
+    .tag.coop { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }
+    .tag.new-badge { color: #fda4af; border-color: rgba(244, 63, 94, 0.55); background: rgba(136, 19, 55, 0.55); }
+    .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+    .card-desc { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; }
+    .url-preview {
+      font-size: 11.5px; color: #7dd3fc; background: rgba(2, 6, 23, 0.55);
+      padding: 6px 10px; border-radius: 8px; word-break: break-all; border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    .card-actions { display: flex; gap: 8px; margin-top: 2px; }
+    .card-actions .btn-play { flex: 1; padding: 11px 12px; font-size: 14px; }
+    .bgm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 14px; }
+    .bgm-card {
+      background: var(--card); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px; padding: 15px 16px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .bgm-card.playing { border-color: rgba(236, 72, 153, 0.8); box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22); }
+    .bgm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .bgm-num { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 8px; background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .bgm-num.wa { background: rgba(192, 132, 252, 0.18); color: #e9d5ff; }
+    .bgm-gh-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+    .bgm-title { margin: 0; font-size: 16px; font-weight: 800; color: #fff; }
+    .bgm-file { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+    .bgm-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bgm-pill { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(30, 41, 59, 0.85); color: #cbd5e1; }
+    .bgm-desc { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; }
+    .wa-deck {
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.35), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sfx-section { margin-top: 22px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 16px; padding: 16px; }
+    .sfx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; margin-top: 12px; }
+    .sfx-btn {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f1f5f9; border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 7px; text-align: left;
+    }
+    .hub-footer {
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--muted);
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96); border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 680px) { .section-nav { grid-template-columns: 1fr; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <h1>🕹️ 淘金客・街機遊戲與音樂總入口</h1>
+          <p>一站整合 GitHub Pages 線上遊戲（SITE-19 3D v11.1 雙戰役／雷電 v16.3 蒼穹滿配）、19 首真實 MP3 與 Web Audio v3.4 30 首樂譜庫</p>
+        </div>
+        <span class="badge-ver">BUILD v1.17 · ARCADE + BGM HUB</span>
+      </div>
+      <div class="gh-bar">
+        <label for="ghUserInput">🐙 GitHub 帳號：</label>
+        <input id="ghUserInput" class="gh-input" type="text" value="deathknight12344-collab" />
+        <button id="saveGhBtn" class="btn btn-gold" type="button">💾 套用並記住</button>
+        <a class="btn btn-primary" href="https://deathknight12344-collab.github.io/taojinke-assets/" target="_blank" rel="noopener">📦 共用素材總倉 (69 JSON＋19 MP3)</a>
+      </div>
+    </section>
+
+    <nav class="section-nav" id="sectionNav">
+      <button class="sec-btn active" data-section="games" type="button">🕹️ 街機遊戲庫 (<span id="navGameCount">9</span>)</button>
+      <button class="sec-btn music-mp3" data-section="mp3" type="button">🎧 真實 MP3 音樂庫 (19)</button>
+      <button class="sec-btn music-wa" data-section="webaudio" type="button">🎹 Web Audio v3.4 點唱機 (30曲＋22 SFX)</button>
+    </nav>
+
+    <div class="view-panel active" id="gamesView">
+      <div class="toolbar">
+        <div class="tabs" id="filterTabs">
+          <button class="tab-btn active" data-filter="all" type="button">全部遊戲 (9)</button>
+          <button class="tab-btn" data-filter="github" type="button">⚡ GitHub 線上直玩</button>
+          <button class="tab-btn" data-filter="drive" type="button">⬇️ 雲端下載玩</button>
+          <button class="tab-btn" data-filter="coop" type="button">👥 支援雙人</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="searchInput" class="search-input" type="search" placeholder="🔍 搜尋遊戲或標籤..." />
+          <a class="btn btn-ghost" href="https://drive.google.com/drive/folders/1Cunr5t1YSoygR2ox2WSvK3R-a0GCAhlT" target="_blank" rel="noopener">📂 雲端總倉</a>
+        </div>
+      </div>
+      <main class="grid" id="gameGrid"></main>
+    </div>
+
+    <div class="view-panel" id="mp3View">
+      <div class="toolbar">
+        <div class="tabs" id="mp3FilterTabs"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="mp3SearchInput" class="search-input" type="search" placeholder="🔍 搜尋曲名、風格、BPM..." />
+          <a class="btn btn-ghost" href="https://drive.google.com/drive/folders/1gs-Q4_hfplC0Q0fYFFopBj4E_GxM1gYW" target="_blank" rel="noopener">📂 音檔雲端倉</a>
+        </div>
+      </div>
+      <section class="bgm-grid" id="mp3Grid"></section>
+    </div>
+
+    <div class="view-panel" id="webaudioView">
+      <div class="wa-deck">
+        <div>
+          <div style="font-size:14.5px;font-weight:800;color:#fff;" id="waNowTitle">尚未播放 · 點擊下方任一曲目即可即時合成試聽</div>
+          <div style="font-size:12px;color:#cbd5e1;" id="waNowSub">Web Audio v3.4 溫厚低通搖滾引擎（&le; 1080Hz 防刺耳＋壓縮防爆音，收錄 #01～#30 全曲目與 22 組 SFX）</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label style="font-size:12.5px;font-weight:700;">🔊 <input id="waVolSlider" type="range" min="0" max="100" value="80" /> <span id="waVolText">80%</span></label>
+          <button id="waStopBtn" class="btn btn-danger" type="button">⏹ 停止</button>
+          <a class="btn btn-ghost" href="https://drive.google.com/drive/folders/1wthk3rz9zF2EkNF2AzwHm1fwtWnk7ex2" target="_blank" rel="noopener">📂 樂譜雲端倉</a>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="tabs" id="waFilterTabs">
+          <button class="tab-btn active" data-wafilter="all" type="button">全部曲目 (30)</button>
+          <button class="tab-btn" data-wafilter="v3_raiden" type="button">✈️ 雷電專屬 (6)</button>
+          <button class="tab-btn" data-wafilter="v3_site19" type="button">☣️ SITE-19／拉昆 (6)</button>
+          <button class="tab-btn" data-wafilter="v3_shooter" type="button">⚡ 高速射擊與魔王 (8)</button>
+          <button class="tab-btn" data-wafilter="classic" type="button">🎸 經典保留 (10)</button>
+        </div>
+        <input id="waSearchInput" class="search-input" type="search" placeholder="🔍 搜尋 Web Audio 曲名..." />
+      </div>
+      <section class="bgm-grid" id="waGrid"></section>
+      <section class="sfx-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h3 style="margin:0;font-size:15px;">💥 22 組戰鬥與 3D 恐怖設施音效 (SFX) 即時試聽盤</h3>
+          <span style="font-size:12px;color:#94a3b8;">內建 55ms 節流防爆音 · 點擊按鈕立即試聽</span>
+        </div>
+        <div class="sfx-grid" id="sfxGrid"></div>
+      </section>
+    </div>
+
+    <footer class="hub-footer">
+      <span>💡 淘金客・街機遊戲與音樂總入口 v1.17（2026-12-31 夜間全線更新同步：SITE-19 3D v11.1 ＋ 雷電 v16.3 ＋ 69 包 JSON ＋ 19 首 MP3 ＋ Web Audio v3.4）</span>
+      <button id="resetHubBtn" class="btn btn-ghost" type="button">🔄 同步最新預設清單 (v1.17)</button>
+    </footer>
+  </div>
+  <div class="toast" id="toast">已更新！</div>
+
+  <script>
+    const STORAGE_KEY = 'taojinke_arcade_hub_v117';
+    const GH_AUDIO_BASE = 'https://deathknight12344-collab.github.io/taojinke-assets/audio/';
+
+    const DEFAULT_GAMES = [
+      {
+        id: 'site19_3d',
+        title: 'SITE-19 廊道突圍 3D',
+        icon: '🔫',
+        version: 'v11.1 雙戰役',
+        isNew: true,
+        category: 'github',
+        coop: true,
+        repo: 'site19-3d',
+        customUrl: 'https://deathknight12344-collab.github.io/site19-3d/',
+        driveUrl: 'https://drive.google.com/file/d/1Hd7jvMsqXn_L87SDH-YGlTgUVxsyejiv/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #7f1d1d, #1e1b4b)',
+        tags: ['雙戰役擴充', '拉昆深淵 15 關', '2P 3.2× 高壓難度'],
+        desc: 'Three.js 全 3D 光槍突圍 v11.1（commit 3acb802）！新增第二戰役《拉昆深淵 15 關（惡靈古堡模式）》高壓恐怖迷霧與零重複生化魔王、本傳擴充 30+ 新異常怪／魔王、副武彈藥戰術稀缺化、BGM/SFX 響度升級，以及 2P 合作 3.2× 怪海／2.2× 血量高難度挑戰！'
+      },
+      {
+        id: 'raiden',
+        title: '雷電：蒼穹風暴',
+        icon: '✈️',
+        version: 'v16.3 蒼穹滿配',
+        isNew: true,
+        category: 'github',
+        coop: false,
+        repo: 'raiden-sky-storm',
+        customUrl: 'https://deathknight12344-collab.github.io/raiden-sky-storm/',
+        driveUrl: 'https://drive.google.com/file/d/17xMxOKZBqsEyNZ5nrgmrwzh3we-eQ7cj/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #0c4a6e, #312e81)',
+        tags: ['20 關雙變奏背景', '20 隻零重複魔王', '13 首遠端 MP3 輪播'],
+        desc: '20 關直向高速彈幕射擊 v16.3（commit c101e0a）！完整串接 taojinke-assets 6 組雷電專屬 PBR 圖包（20 關雙變奏無縫捲動背景、20 隻獨特中大魔王、20 種海陸空敵機與僚機、純黑底 Additive 自發光彈幕 VFX），並擴充 13 首 128kbps 錄音室 MP3 關卡／魔王輪播與相位反射盾！'
+      },
+      {
+        id: 'wow_beatemup',
+        title: '魔獸經典團本：艾澤拉斯無雙',
+        icon: '⚔️',
+        version: 'v2.4.2',
+        isNew: true,
+        category: 'github',
+        coop: true,
+        repo: 'wow-azeroth-warriors',
+        customUrl: 'https://deathknight12344-collab.github.io/wow-azeroth-warriors/',
+        driveUrl: 'https://drive.google.com/file/d/1RbrnPUk2v1YrnysmlLA4E1OPuXaPJAAF/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #4c1d95, #1e3a8a)',
+        tags: ['GitHub 模組版', '8 英雄 20 關', '真實交響 MP3'],
+        desc: 'GitHub Pages 模組化最新版！8 位英雄（Lv.1–60）、20 關 16 大團本首領機制、6 格紙娃娃套裝、真實交響 MP3 與 PeerJS 雙機連線（保留雲端 v1.12 離線備援）。'
+      },
+      {
+        id: 'mecha_beast',
+        title: '熔岩機甲・巨獸獵殺',
+        icon: '🤖',
+        version: 'v1.0',
+        isNew: false,
+        category: 'drive',
+        coop: true,
+        repo: '',
+        customUrl: '',
+        driveUrl: 'https://drive.google.com/file/d/1AMik2XTMfRz3X06eV12VFCffQn1YdEXG/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #9a3412, #4c1d95)',
+        tags: ['機甲光槍', 'DOOM 三分頁', 'PeerJS 雙打'],
+        desc: '雙人機甲光槍 2.5D 獵殺雛形！DOOM 風三分頁整備大廳、熔岩與科幻巨獸討伐，支援平板同機與 PeerJS 跨手機連線。'
+      },
+      {
+        id: 'wow_tos',
+        title: '魔獸神魔之塔',
+        icon: '💎',
+        version: 'v1.4 線上版',
+        isNew: false,
+        category: 'github',
+        coop: false,
+        repo: '',
+        customUrl: 'https://share.gemini.google/jlHJsUh75xCf',
+        driveUrl: 'https://drive.google.com/file/d/1LRrTrzQlf7zNNPMMc7FAoJlHTStWaAC3/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #065f46, #1e3a8a)',
+        tags: ['9 大關卡', '多重盾牌機制', '酒館真實 MP3'],
+        desc: '魔獸英雄轉珠策略最新版！9 大關卡與多重盾牌機制，內建 3 首凱爾特治癒酒館真實 MP3 一鍵切歌（保留雲端 v1.4 備援）。'
+      },
+      {
+        id: 'starcraft_surv',
+        title: '星海倖存者｜STARCRAFT SURVIVORS',
+        icon: '🚀',
+        version: 'v5.2 / 線上版',
+        isNew: false,
+        category: 'github',
+        coop: false,
+        repo: '',
+        customUrl: 'https://share.gemini.google/lVLpPRtMfZJf',
+        driveUrl: 'https://drive.google.com/file/d/1pQuJSL6E5yfD1xNBJ4ufoTXhBqnAuhnV/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #164e63, #3b0764)',
+        tags: ['科幻割草', '晶片羈絆', '狂熱量表'],
+        desc: '星海科幻割草生存最新版！人族機甲對抗無盡異蟲海，搭配晶片羈絆、狂熱量表與動態懸賞任務。'
+      },
+      {
+        id: 'doom25d',
+        title: '煉獄獵殺',
+        icon: '🔥',
+        version: 'GitHub 版',
+        isNew: false,
+        category: 'github',
+        coop: false,
+        repo: 'hellbreaker-25d',
+        customUrl: 'https://deathknight12344-collab.github.io/hellbreaker-25d/',
+        driveUrl: '',
+        gradient: 'linear-gradient(135deg, #7c2d12, #450a0a)',
+        tags: ['GitHub 線上版', '3 職業', '12 魔王'],
+        desc: '硬派第一人稱 2.5D 射擊！幽靈／狂戰士／戰術師三職業，挑戰 12 隻多動作地獄魔王。'
+      },
+      {
+        id: 'site19_td',
+        title: 'SITE-19 收容防線',
+        icon: '🛡️',
+        version: 'v14.2',
+        isNew: false,
+        category: 'github',
+        coop: true,
+        repo: '',
+        customUrl: 'https://share.gemini.google/GoeDDK43rG1r',
+        driveUrl: 'https://drive.google.com/file/d/1IRhDhfI45v4-zllIPmJoEoHff3Ds5J4h/view?usp=drivesdk',
+        gradient: 'linear-gradient(135deg, #1e293b, #0f766e)',
+        tags: ['推塔對戰', 'WebRTC 雙機', 'SCP 40 張母檔'],
+        desc: '基金會 vs SCP 推塔攻防戰！支援雙機原生 WebRTC 配對碼對戰與後期增幅。'
+      },
+      {
+        id: 'megaman',
+        title: '洛克人風格闖關',
+        icon: '🤖',
+        version: 'v4.0',
+        category: 'github',
+        coop: false,
+        repo: '',
+        customUrl: '',
+        driveUrl: '',
+        gradient: 'linear-gradient(135deg, #1d4ed8, #0f172a)',
+        tags: ['8 關動作', '橫向闖關', '架構就緒'],
+        desc: '經典 8 關卡橫向動作射擊闖關，挑戰各區機械頭目並收集特殊武器。'
+      }
+    ];
+
+    const DEFAULT_MP3_TRACKS = [
+      { num: '#01', file: 'bgm_real_01_sci_fi_assault.mp3', title: '科幻高速重金屬突擊', category: '科幻星海', bpm: '150 BPM', duration: '2:58', size: '2.72 MB', driveId: '1JMviPOa6Uu7VmhcdEOYFOBc6ISCBnGcj', onGithub: true, desc: '高強度雙踏電吉他突擊，適用星海戰場、DOOM 2.5D 與高強度射擊突圍。' },
+      { num: '#02', file: 'bgm_real_02_terran_frontier.mp3', title: '星海人族荒野搖滾工業吉他', category: '科幻星海', bpm: '142 BPM', duration: '3:00', size: '2.75 MB', driveId: '18Xslr8xHsIPcorZg6cpJLe8ZWQJV-4Bd', onGithub: true, desc: '硬派失真電吉他藍調工業搖滾與紮實重鼓，適用星海人族戰場與基地防線。' },
+      { num: '#03', file: 'bgm_real_03_cyber_overdrive.mp3', title: '賽博龐克高速電子合成波', category: '高速動作', bpm: '154 BPM', duration: '2:58', size: '2.72 MB', driveId: '1HqkPakPSWwjB5hCTUO1FfuDaCTnw35nW', onGithub: true, desc: '高速 Synthwave 八度低音脈衝、霓虹合成主奏與緊湊電子鼓，適用賽博高架橋夜戰。' },
+      { num: '#04', file: 'bgm_real_04_boss_apocalypse.mp3', title: '最終魔王史詩工業交響重金屬', category: '魔王決戰', bpm: '162 BPM', duration: '2:58', size: '2.71 MB', driveId: '1QyojysJdzIwdwxZ94t1Wl6nXzjgaNlVd', onGithub: true, desc: '雙踏重鼓、宏大史詩弦樂銅管搭配重金屬失真吉他，適用最終魔王 Boss 決戰。' },
+      { num: '#05', file: 'bgm_real_05_zerg_swarm_rush.mp3', title: '異蟲潮水極速突圍重金屬', category: '科幻星海', bpm: '160 BPM', duration: '2:58', size: '2.71 MB', driveId: '17DROk07sfYE4RKsqCylKADQTluteaWka', onGithub: true, desc: '極速雙踏鼓點與暗黑急促吉他掃弦，適用異蟲割草潮水與 2.5D 光槍高密度掃射。' },
+      { num: '#06', file: 'bgm_real_06_dark_horror_siege.mp3', title: '生化恐怖暗黑工業圍城', category: '恐怖暗黑', bpm: '132 BPM', duration: '2:49', size: '2.58 MB', driveId: '19N0q8UnTOjNG94mE4k70Q-ZOAUmfet98', onGithub: true, desc: '陰沉重工業節拍、緊張懸疑電子脈衝與厚重失真貝斯，適用 SITE-19 與拉昆深淵防線。' },
+      { num: '#07', file: 'bgm_real_07_wow_epic_orchestra.mp3', title: '魔獸奇幻史詩交響戰場', category: '魔獸奇幻', bpm: '126 BPM', duration: '2:58', size: '2.72 MB', driveId: '1WCOGm17voauLizhrp6Q3aXA-4I9IksXm', onGithub: true, desc: '宏大戰鼓、銅管號角、磅礴弦樂與中世紀奇幻行軍張力，適用魔獸風推塔攻城與團本出征。' },
+      { num: '#08', file: 'bgm_real_08_raiden_mach_barrage.mp3', title: '雷電超音速彈幕疾風', category: '高速動作', bpm: '166 BPM', duration: '2:51', size: '2.61 MB', driveId: '1bvhqydZDokOR-p2-LOBd-wPdwUvYyQbE', onGithub: true, desc: '經典大型電玩高速電吉他主奏、疾走電子合成琶音與雙踏鼓點，適用雷電彈幕射擊與空戰。' },
+      { num: '#09', file: 'bgm_real_09_tactical_lobby.mp3', title: '暗黑科幻大廳與軍火整備', category: '大廳整備', bpm: '100 BPM', duration: '2:53', size: '2.64 MB', driveId: '1jFhMpsd9Vq-zk4otXbU8Bo-Uabk7dq7N', onGithub: true, desc: '沉穩暗黑工業節拍、低沉合成貝斯與戰術整備張力，適用 DOOM／SITE-19／雷電選角與改裝大廳。' },
+      { num: '#10', file: 'bgm_real_10_protoss_sanctum.mp3', title: '星靈黃金神殿史詩電子交響', category: '科幻星海', bpm: '130 BPM', duration: '2:57', size: '2.70 MB', driveId: '17sNolJjYZnLTrpippH_W1NIpBWe9668S', onGithub: true, desc: '空靈聖潔弦樂、壯麗銅管結合水晶合成琶音與沉重戰鼓，適用星海神族戰場與星門守城。' },
+      { num: '#11', file: 'bgm_real_11_icecrown_citadel.mp3', title: '冰封王座寒霜史詩交響', category: '魔獸奇幻', bpm: '120 BPM', duration: '3:00', size: '2.74 MB', driveId: '13LNkMq1pPKqlilXSIsi2ljg5ZSUEz4Rm', onGithub: true, desc: '冷冽大提琴、厚重低音銅管與暴風雪磅礴戰鼓，適用魔獸冰封王座與亡靈地城關卡。' },
+      { num: '#12', file: 'bgm_real_12_megaman_cyber_run.mp3', title: '洛克人熱血疾走電子搖滾', category: '高速動作', bpm: '156 BPM', duration: '2:57', size: '2.71 MB', driveId: '1J-ckzD6ajdVImwZHrrVLh6oICKk60gmz', onGithub: true, desc: '經典橫向動作熱血電吉他主旋律、爽快電子貝斯與緊湊爵士鼓，適用洛克人風橫向動作闖關。' },
+      { num: '#13', file: 'bgm_real_13_horror_mansion_stealth.mp3', title: '廢棄洋館與異常收容懸疑探索', category: '恐怖暗黑', bpm: '92 BPM', duration: '2:42', size: '2.47 MB', driveId: '1PI4BgcsH6oecn8VL7-PfNtxOW-PKBd_H', onGithub: true, desc: '陰森鋼琴單音、低頻暗黑環境鋪底與心跳工業脈衝，適用惡靈古堡洋館探索與 SITE-19 潛行大廳。' },
+      { num: '#14', file: 'bgm_real_14_reactor_meltdown.mp3', title: '反應爐核心倒數撤離極速工業', category: '科幻星海', bpm: '150 BPM', duration: '2:58', size: '2.72 MB', driveId: '1oZSOOuXp3agjro7CrrdI6wdqjeOktULV', onGithub: true, desc: '急促警報合成脈衝、重工業打擊樂與高壓失真吉他，適用核能反應爐倒數撤離與限時突圍。' },
+      { num: '#15', file: 'bgm_real_15_wow_tavern_camp.mp3', title: '奇幻軍營酒館與戰前整備', category: '大廳整備', bpm: '112 BPM', duration: '2:53', size: '2.64 MB', driveId: '1gmTpopF9Yu8PzMkp1WQWHlHg9UKpPOeJ', onGithub: true, desc: '中世紀魯特琴、凱爾特長笛與輕快戰鼓節奏，適用魔獸奇幻大廳、裝備商店與英雄整備介面。' },
+      { num: '#16', file: 'bgm_real_16_ro_castle_epic.mp3', title: 'RO 古城遠征史詩低頻搖滾', category: '魔獸奇幻', bpm: '125 BPM', duration: '2:58', size: '2.71 MB', driveId: '1X0P9HgCGfwPbDEVIAE1hKfq3Z5C21XIP', onGithub: true, desc: '懷舊奇幻史詩弦樂、溫厚低頻電吉他與熱血行軍鼓點，適用割草生存、推塔守城與經典地城遠征。' },
+      { num: '#17', file: 'bgm_real_17_space_dreadnought_boss.mp3', title: '深空無畏艦巨型魔王決戰', category: '魔王決戰', bpm: '158 BPM', duration: '2:50', size: '2.60 MB', driveId: '1wzQejWCOUZzilfWfRwiCP53Y1wIE-Qxa', onGithub: true, desc: '宏大科幻管弦銅管、重金屬失真 Riff 與雷射感電子主奏，適用星海戰巡艦與雷電巨型魔王戰。' },
+      { num: '#18', file: 'bgm_real_18_victory_triumph.mp3', title: '凱旋結算與史詩榮耀軍功', category: '大廳整備', bpm: '125 BPM', duration: '2:57', size: '2.70 MB', driveId: '1uy4W4zZuCK7h84JRUOugfdbyGUsM8lQw', onGithub: true, desc: '振奮激昂銅管凱旋號角、明亮弦樂與熱血搖滾結尾，適用過關結算、軍功升級與勝利畫面。' },
+      { num: '#19', file: 'bgm_real_19_cider_tavern_lute.mp3', title: '蘋果酒與古老傳說（舒壓魔獸酒館）', category: '大廳整備', bpm: '100 BPM', duration: '3:00', size: '2.79 MB', driveId: '1UMr7P8n0F2sXgMQbPcY1CoJTO3POPNJf', onGithub: true, desc: '凱爾特魯特琴、木笛與豎琴治癒旋律，適用魔獸神魔之塔、奇幻酒館大廳與輕鬆解謎。' }
+    ];
+
+    const MP3_CATEGORIES = ['全部', '科幻星海', '魔獸奇幻', '高速動作', '恐怖暗黑', '魔王決戰', '大廳整備'];
+    let ghUser = 'deathknight12344-collab';
+    let gameFilter = 'all';
+    let gameSearch = '';
+    let mp3Category = '全部';
+    let mp3Search = '';
+    let waFilter = 'all';
+    let waSearch = '';
+    let waEngine = null;
+    let waPlayingId = null;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function renderGames() {
+      const kw = gameSearch.trim().toLowerCase();
+      const list = DEFAULT_GAMES.filter(g => {
+        if (gameFilter === 'github' && g.category !== 'github') return false;
+        if (gameFilter === 'drive' && g.category !== 'drive') return false;
+        if (gameFilter === 'coop' && !g.coop) return false;
+        if (kw && ![g.title, g.version, g.desc, ...(g.tags||[])].join(' ').toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      document.getElementById('gameGrid').innerHTML = list.map(g => {
+        const url = g.customUrl || (g.repo ? `https://${ghUser}.github.io/${g.repo}/` : '');
+        const tags = [
+          `<span class="tag ${url ? 'gh' : ''}">${esc(g.version)}</span>`,
+          g.isNew ? '<span class="tag new-badge">NEW</span>' : '',
+          g.coop ? '<span class="tag coop">👥 雙人</span>' : '',
+          ...(g.tags||[]).map(t => `<span class="tag">${esc(t)}</span>`)
+        ].join('');
+        return `<article class="card">
+          <div class="card-banner" style="background:${g.gradient}">
+            <div class="card-icon">${esc(g.icon)}</div>
+            <div class="card-head"><h2>${esc(g.title)}</h2><div class="card-tags">${tags}</div></div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">${esc(g.desc)}</p>
+            <div class="url-preview">${url ? '⚡ 線上直玩：' + esc(url) : '☁️ 雲端單檔備援'}</div>
+            <div class="card-actions">
+              ${url ? `<a class="btn btn-primary btn-play" href="${esc(url)}" target="_blank" rel="noopener">▶ 線上直玩</a>` : ''}
+              ${g.driveUrl ? `<a class="btn btn-ghost" href="${esc(g.driveUrl)}" target="_blank" rel="noopener">☁️ 雲端</a>` : ''}
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+    function renderMp3Filters() {
+      document.getElementById('mp3FilterTabs').innerHTML = MP3_CATEGORIES.map(c => {
+        const cnt = c === '全部' ? DEFAULT_MP3_TRACKS.length : DEFAULT_MP3_TRACKS.filter(t => t.category === c).length;
+        return `<button class="tab-btn ${c === mp3Category ? 'active' : ''}" data-cat="${esc(c)}" type="button">${esc(c)} (${cnt})</button>`;
+      }).join('');
+    }
+    function renderMp3Grid() {
+      const q = mp3Search.trim().toLowerCase();
+      const list = DEFAULT_MP3_TRACKS.filter(t => {
+        if (mp3Category !== '全部' && t.category !== mp3Category) return false;
+        if (q && !`${t.num} ${t.title} ${t.file} ${t.category} ${t.bpm} ${t.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('mp3Grid').innerHTML = list.map(t => `
+        <article class="bgm-card">
+          <div class="bgm-head"><span class="bgm-num">${esc(t.num)} · ${esc(t.category)}</span><span class="bgm-gh-badge">⚡ GitHub 已上架</span></div>
+          <h3 class="bgm-title">${esc(t.title)}</h3>
+          <div class="bgm-file">${esc(t.file)}</div>
+          <div class="bgm-meta"><span class="bgm-pill">🥁 ${esc(t.bpm)}</span><span class="bgm-pill">⏱ ${esc(t.duration)}</span><span class="bgm-pill">📦 ${esc(t.size)}</span></div>
+          <p class="bgm-desc">${esc(t.desc)}</p>
+          <audio controls preload="none" src="${GH_AUDIO_BASE}${encodeURIComponent(t.file)}" style="width:100%;height:34px;"></audio>
+        </article>
+      `).join('');
+    }
+    document.getElementById('sectionNav').addEventListener('click', e => {
+      const b = e.target.closest('.sec-btn'); if (!b) return;
+      document.querySelectorAll('.sec-btn').forEach(x => x.classList.toggle('active', x === b));
+      const sec = b.dataset.section;
+      document.getElementById('gamesView').classList.toggle('active', sec === 'games');
+      document.getElementById('mp3View').classList.toggle('active', sec === 'mp3');
+      document.getElementById('webaudioView').classList.toggle('active', sec === 'webaudio');
+    });
+    document.getElementById('filterTabs').addEventListener('click', e => {
+      const b = e.target.closest('.tab-btn'); if (!b) return;
+      document.querySelectorAll('#filterTabs .tab-btn').forEach(x => x.classList.toggle('active', x === b));
+      gameFilter = b.dataset.filter; renderGames();
+    });
+    document.getElementById('searchInput').addEventListener('input', e => { gameSearch = e.target.value; renderGames(); });
+    document.getElementById('mp3FilterTabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-cat]'); if (!b) return;
+      mp3Category = b.dataset.cat; renderMp3Filters(); renderMp3Grid();
+    });
+    document.getElementById('mp3SearchInput').addEventListener('input', e => { mp3Search = e.target.value; renderMp3Grid(); });
+    document.getElementById('saveGhBtn').addEventListener('click', () => {
+      ghUser = document.getElementById('ghUserInput').value.trim() || 'deathknight12344-collab';
+      renderGames(); toast('已套用 GitHub 帳號：' + ghUser);
+    });
+    document.getElementById('resetHubBtn').addEventListener('click', () => { renderGames(); toast('已同步最新 v1.17 清單！'); });
+  </script>
+
+  <script src="https://deathknight12344-collab.github.io/taojinke-assets/audio/bgm_library_v3.4.js"></script>
+  <script>
+    (function(){
+      const FALLBACK_TRACKS = [
+        { id:'bgm_01_castle_march', code:'#01', name:'古城遠征', tag:'classic', bpm:118, genre:'中世紀奇幻探險', usage:'奇幻關卡推進' },
+        { id:'bgm_02_abyss_battle', code:'#02', name:'深淵決戰', tag:'classic', bpm:142, genre:'熱血暗黑快節奏', usage:'割草潮水' },
+        { id:'bgm_03_anomaly_alert', code:'#03', name:'異常警戒', tag:'classic', bpm:108, genre:'陰沉緊張收容警報', usage:'SCP 收容失效' },
+        { id:'bgm_04_doom_lobby', code:'#04', name:'DOOM 戰備選角', tag:'classic', bpm:112, genre:'低沉暗黑工業搖滾', usage:'戰備選角大廳' },
+        { id:'bgm_05_weapon_prep', code:'#05', name:'軍火整備選武', tag:'classic', bpm:124, genre:'緊湊悶音 Power Chord', usage:'武器升級商店' },
+        { id:'bgm_06_corridor_rush', code:'#06', name:'廊道突圍激戰', tag:'classic', bpm:152, genre:'高速雙軌低頻搖滾', usage:'SITE-19 廊道突圍' },
+        { id:'bgm_07_doom_boss', code:'#07', name:'魔王降臨決戰', tag:'classic', bpm:162, genre:'Drop-D 雙踏重金屬', usage:'大魔王 Boss 戰' },
+        { id:'bgm_08_wow_march', code:'#08', name:'魔獸史詩戰場', tag:'classic', bpm:106, genre:'宏大軍鼓銅管行軍', usage:'魔獸推塔攻城' },
+        { id:'bgm_09_icecrown_citadel', code:'#09', name:'冰封王座', tag:'classic', bpm:94, genre:'寒風深沉低音史詩', usage:'巫妖王 Boss 戰' },
+        { id:'bgm_10_re_mansion', code:'#10', name:'廢棄洋館探索', tag:'classic', bpm:84, genre:'陰森低頻懸疑鋼琴', usage:'惡靈古堡洋館探索' },
+        { id:'bgm_11_terran_rock', code:'#11', name:'星海人族重裝鄉村搖滾', tag:'v3_shooter', bpm:148, genre:'星海前線藍調工業搖滾', usage:'機甲推進' },
+        { id:'bgm_12_zerg_swarm', code:'#12', name:'異蟲潮水高速突圍', tag:'v3_shooter', bpm:158, genre:'Phrygian 暗黑急促蟲潮', usage:'異蟲割草' },
+        { id:'bgm_13_cyber_chase', code:'#13', name:'賽博高架高速合成波追擊', tag:'v3_shooter', bpm:154, genre:'高速 Synthwave 追擊', usage:'賽博夜戰' },
+        { id:'bgm_14_reactor_countdown', code:'#14', name:'核能反應爐倒數緊急撤離', tag:'v3_shooter', bpm:162, genre:'高張力警報脈衝', usage:'倒數撤離' },
+        { id:'bgm_15_raiden_mach', code:'#15', name:'雷電超音速彈幕疾風', tag:'v3_shooter', bpm:166, genre:'街機高速彈幕搖滾', usage:'雷電空戰' },
+        { id:'bgm_16_final_overload', code:'#16', name:'最終魔王極限超載決戰', tag:'v3_shooter', bpm:168, genre:'極限雙踏終局重金屬', usage:'終極彈幕決戰' },
+        { id:'bgm_17_burning_legion_boss', code:'#17', name:'燃燒軍團邪能史詩 Boss 戰', tag:'v3_shooter', bpm:152, genre:'邪能重金屬雙踏', usage:'燃燒軍團首領' },
+        { id:'bgm_18_cyber_pursuit_boss', code:'#18', name:'賽博暗黑合成波追擊 Boss 戰', tag:'v3_shooter', bpm:158, genre:'Dark Synthwave 重金屬', usage:'義體魔王決戰' },
+        { id:'bgm_19_site19_breach_3d', code:'#19', name:'收容失效壓迫工業電子', tag:'v3_site19', bpm:136, genre:'暗黑工業脈衝', usage:'SITE-19 3D 廊道' },
+        { id:'bgm_20_scp682_boss_3d', code:'#20', name:'不滅孽蜥雙踏重金屬魔王決戰', tag:'v3_site19', bpm:164, genre:'Drop-B 極限雙踏', usage:'SCP-682 決戰' },
+        { id:'bgm_21_warhead_evac_3d', code:'#21', name:'Alpha 核彈頭倒數極速撤離', tag:'v3_site19', bpm:170, genre:'核彈倒數警報衝刺', usage:'G/H 區終局撤離' },
+        { id:'bgm_22_raiden_orbital_boss', code:'#22', name:'雷電軌道母艦重裝 Boss 戰', tag:'v3_raiden', bpm:164, genre:'軌道重裝電音重金屬', usage:'雷電軌道 Boss' },
+        { id:'bgm_23_raiden_hangar_prep', code:'#23', name:'雷電戰機整裝備戰大廳', tag:'v3_raiden', bpm:116, genre:'科幻機庫低頻電子搖滾', usage:'雷電整備大廳' },
+        { id:'bgm_24_site19_abyss_rush', code:'#24', name:'SITE-19 深淵十巨獸連戰', tag:'v3_site19', bpm:166, genre:'Drop-A# 工業毀滅雙踏', usage:'深淵 Boss Rush' },
+        { id:'bgm_25_raiden_stage_ocean', code:'#25', name:'雷電深海艦隊巡航／拉昆警局圍城', tag:'v3_raiden', bpm:132, genre:'低頻海戰／恐怖圍城搖滾', usage:'海戰與警局防線' },
+        { id:'bgm_26_raiden_stage_city', code:'#26', name:'雷電霓虹都市防空／保護傘撤離', tag:'v3_raiden', bpm:148, genre:'賽博防空／緊急撤離合成波', usage:'夜戰與撤離倒數' },
+        { id:'bgm_27_raiden_stage_orbit', code:'#27', name:'雷電軌道船塢突擊', tag:'v3_raiden', bpm:160, genre:'軌道鋼構電音搖滾', usage:'軌道衛星防線' },
+        { id:'bgm_28_raiden_final_core', code:'#28', name:'雷電終局奇點核心', tag:'v3_raiden', bpm:172, genre:'終局雙踏極限重金屬', usage:'第 20 關最終核心' },
+        { id:'bgm_29_site19_hcz_siege', code:'#29', name:'SITE-19 重度收容圍城', tag:'v3_site19', bpm:154, genre:'反應爐壓迫工業電子', usage:'HCZ 高危收容區' },
+        { id:'bgm_30_site19_scarlet_throne', code:'#30', name:'SITE-19 深紅王座終局', tag:'v3_site19', bpm:168, genre:'深紅史詩毀滅雙踏', usage:'深紅之王終極決戰' }
+      ];
+      function getApi() {
+        return window.TJK_BGM_V3_4 || window.TJK_BGM_V3 || null;
+      }
+      function renderWa() {
+        const api = getApi();
+        const tracks = (api && api.TRACKS) ? api.TRACKS : FALLBACK_TRACKS;
+        const q = waSearch.trim().toLowerCase();
+        const filtered = tracks.filter(t => {
+          if (waFilter !== 'all' && t.tag !== waFilter) return false;
+          if (q && !`${t.code} ${t.id} ${t.name} ${t.genre} ${t.usage}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        document.getElementById('waGrid').innerHTML = filtered.map(t => {
+          const playing = waPlayingId === t.id;
+          return `<article class="bgm-card ${playing ? 'playing' : ''}">
+            <div class="bgm-head"><span class="bgm-num wa">${esc(t.code)}</span><span class="bgm-pill">🥁 ${t.bpm} BPM</span></div>
+            <h3 class="bgm-title">${esc(t.name)}</h3>
+            <div class="bgm-file">${esc(t.id)}</div>
+            <p class="bgm-desc">${esc(t.genre)}<br>適用：${esc(t.usage)}</p>
+            <button class="btn ${playing ? 'btn-danger' : 'btn-primary'}" data-waplay="${esc(t.id)}" type="button">${playing ? '⏹ 停止試聽' : '▶ 即時試聽'}</button>
+          </article>`;
+        }).join('');
+        if (api && api.SFX_LIST) {
+          document.getElementById('sfxGrid').innerHTML = api.SFX_LIST.map(s => `<button class="sfx-btn" data-sfx="${esc(s.id)}" type="button"><span>${esc(s.icon)}</span><div><div>${esc(s.name)}</div><small>${esc(s.tag)}</small></div></button>`).join('');
+        }
+      }
+      document.getElementById('waFilterTabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-wafilter]'); if (!b) return;
+        document.querySelectorAll('#waFilterTabs .tab-btn').forEach(x => x.classList.toggle('active', x === b));
+        waFilter = b.dataset.wafilter; renderWa();
+      });
+      document.getElementById('waSearchInput').addEventListener('input', e => { waSearch = e.target.value; renderWa(); });
+      document.getElementById('waGrid').addEventListener('click', e => {
+        const b = e.target.closest('[data-waplay]'); if (!b) return;
+        const api = getApi();
+        if (!api || !api.createEngine) { toast('請確認網路連線以載入遠端 bgm_library_v3.4.js'); return; }
+        if (!waEngine) waEngine = api.createEngine();
+        const id = b.dataset.waplay;
+        if (waPlayingId === id) { waEngine.stop(); waPlayingId = null; document.getElementById('waNowTitle').textContent = '已停止播放'; }
+        else { const tr = waEngine.play(id); waPlayingId = id; document.getElementById('waNowTitle').textContent = `正在播放：${tr.code} ${tr.name}（${tr.bpm} BPM）`; }
+        renderWa();
+      });
+      document.getElementById('sfxGrid').addEventListener('click', e => {
+        const b = e.target.closest('[data-sfx]'); if (!b) return;
+        const api = getApi(); if (!api || !api.createEngine) return;
+        if (!waEngine) waEngine = api.createEngine();
+        waEngine.playSfx(b.dataset.sfx);
+      });
+      document.getElementById('waStopBtn').addEventListener('click', () => {
+        if (waEngine) waEngine.stop();
+        waPlayingId = null; document.getElementById('waNowTitle').textContent = '已停止播放'; renderWa();
+      });
+      document.getElementById('waVolSlider').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        document.getElementById('waVolText').textContent = v + '%';
+        if (waEngine) waEngine.setVolume(v / 100);
+      });
+      window.addEventListener('load', () => { renderGames(); renderMp3Filters(); renderMp3Grid(); renderWa(); });
+    })();
+  </script>
+</body>
+</html>
